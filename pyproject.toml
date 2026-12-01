@@ -1,5 +1,5 @@
 [tool.poetry]
-name = "pypcs"
+name = "pyenjoy"
 version = "0.1.10"
 description = ""
 authors = ["Nithish Raja <153272518+iamnithishraja@users.noreply.github.com>"]

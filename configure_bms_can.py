@@ -19,9 +19,9 @@ import asyncio
 import sys
 import time
 
-from pypcs import AsyncPcsClient
-from pypcs.definition.models import GridState
-from pypcs.definition.register_names import (
+from pyenjoy import AsyncPcsClient
+from pyenjoy.definition.models import GridState
+from pyenjoy.definition.register_names import (
     module_sn_n,
     grid_offgrid_state_n,
     power_on_off_n,

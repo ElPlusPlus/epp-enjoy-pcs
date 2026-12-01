@@ -1,4 +1,4 @@
-from pypcs.definition.models import ModbusRegister, ModbusType, ModbusUnit, ModbusAccess
+from pyenjoy.definition.models import ModbusRegister, ModbusType, ModbusUnit, ModbusAccess
 
 RO = ModbusAccess.RO
 RW = ModbusAccess.RW
@@ -107,16 +107,20 @@ other_fault_word    = ModbusRegister(0x1707, 1, 3, ModbusType.B16, ModbusUnit.NO
 
 # ─── Read-Only: BMS Parameters ───────────────────────────────────────────────
 # 0x0C00-0x0C1C, 0x0C50  FC3. Values reported by the BMS to the PCS.
-# Units and gain not documented yet: raw values (gain=1).
-bms_voltage                         = ModbusRegister(0x0C00, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
-bms_current                         = ModbusRegister(0x0C01, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
-bms_temperature                     = ModbusRegister(0x0C02, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
-bms_soc                             = ModbusRegister(0x0C03, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
-bms_soh                             = ModbusRegister(0x0C04, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
-bms_charge_current_limit            = ModbusRegister(0x0C05, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
-bms_discharge_current_limit         = ModbusRegister(0x0C06, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
-bms_charge_voltage_limit            = ModbusRegister(0x0C07, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
-bms_discharge_voltage_limit         = ModbusRegister(0x0C08, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
+# The PCS protocol doesn't document this block. Unit and gain for voltage, current,
+# temperature, SOC/SOH, the charge/discharge limits and cell voltage/temperature follow the
+# resolutions in the Pylon high-voltage CAN protocol V1.21 (frames 0x4210-0x4240, see
+# docs/). Assumes the PCS stores the decoded value (CAN offsets removed, hence signed).
+# NOT yet verified on hardware. The other registers have no Pylon counterpart: raw (gain=1).
+bms_voltage                         = ModbusRegister(0x0C00, 1, 3, ModbusType.I16, ModbusUnit.VOLT, RO, gain=0.1)
+bms_current                         = ModbusRegister(0x0C01, 1, 3, ModbusType.I16, ModbusUnit.AMPERE, RO, gain=0.1)
+bms_temperature                     = ModbusRegister(0x0C02, 1, 3, ModbusType.I16, ModbusUnit.CELSIUS, RO, gain=0.1)
+bms_soc                             = ModbusRegister(0x0C03, 1, 3, ModbusType.I16, ModbusUnit.PERCENTAGE, RO, gain=1)
+bms_soh                             = ModbusRegister(0x0C04, 1, 3, ModbusType.I16, ModbusUnit.PERCENTAGE, RO, gain=1)
+bms_charge_current_limit            = ModbusRegister(0x0C05, 1, 3, ModbusType.I16, ModbusUnit.AMPERE, RO, gain=0.1)
+bms_discharge_current_limit         = ModbusRegister(0x0C06, 1, 3, ModbusType.I16, ModbusUnit.AMPERE, RO, gain=0.1)
+bms_charge_voltage_limit            = ModbusRegister(0x0C07, 1, 3, ModbusType.I16, ModbusUnit.VOLT, RO, gain=0.1)
+bms_discharge_voltage_limit         = ModbusRegister(0x0C08, 1, 3, ModbusType.I16, ModbusUnit.VOLT, RO, gain=0.1)
 bms_max_charging_power              = ModbusRegister(0x0C09, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
 bms_max_discharging_power           = ModbusRegister(0x0C0A, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
 bms_charged_energy                  = ModbusRegister(0x0C0B, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
@@ -125,10 +129,10 @@ bms_status                          = ModbusRegister(0x0C0D, 1, 3, ModbusType.U1
 bms_fault_status1                   = ModbusRegister(0x0C0E, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
 bms_fault_status2                   = ModbusRegister(0x0C0F, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
 bms_fault_status3                   = ModbusRegister(0x0C10, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
-bms_cell_max_voltage                = ModbusRegister(0x0C11, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
-bms_cell_min_voltage                = ModbusRegister(0x0C12, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
-bms_cell_max_temperature            = ModbusRegister(0x0C13, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
-bms_cell_min_temperature            = ModbusRegister(0x0C14, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
+bms_cell_max_voltage                = ModbusRegister(0x0C11, 1, 3, ModbusType.I16, ModbusUnit.VOLT, RO, gain=0.001)
+bms_cell_min_voltage                = ModbusRegister(0x0C12, 1, 3, ModbusType.I16, ModbusUnit.VOLT, RO, gain=0.001)
+bms_cell_max_temperature            = ModbusRegister(0x0C13, 1, 3, ModbusType.I16, ModbusUnit.CELSIUS, RO, gain=0.1)
+bms_cell_min_temperature            = ModbusRegister(0x0C14, 1, 3, ModbusType.I16, ModbusUnit.CELSIUS, RO, gain=0.1)
 bms_cell_max_soc                    = ModbusRegister(0x0C15, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
 bms_cell_min_soc                    = ModbusRegister(0x0C16, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
 bms_battery_status_info             = ModbusRegister(0x0C17, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
