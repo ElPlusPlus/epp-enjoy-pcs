@@ -2,7 +2,7 @@
 name = "pyenjoy"
 version = "0.1.10"
 description = ""
-authors = ["Nithish Raja <153272518+iamnithishraja@users.noreply.github.com>"]
+authors = ["Filip Hultgren <filip@elplusplus.com>"]
 readme = "README.md"
 
 [tool.poetry.dependencies]
