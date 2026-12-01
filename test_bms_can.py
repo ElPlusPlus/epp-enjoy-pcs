@@ -7,9 +7,9 @@ import argparse
 import asyncio
 import sys
 
-from pypcs import AsyncPcsClient
-from pypcs.definition import modbus_map
-from pypcs.definition.register_names import (
+from pyenjoy import AsyncPcsClient
+from pyenjoy.definition import modbus_map
+from pyenjoy.definition.register_names import (
     module_sn_n,
     bms_manufacturer_info_n,
     can_baud_rate_non_std_n,

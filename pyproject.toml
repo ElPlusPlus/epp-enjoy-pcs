@@ -1,8 +1,10 @@
 [tool.poetry]
-name = "pypcs"
+name = "pyenjoy"
 version = "0.1.10"
-description = ""
-authors = ["Nithish Raja <153272518+iamnithishraja@users.noreply.github.com>"]
+description = "Async Modbus client for the Enjoy PCS"
+authors = ["Filip Hultgren <filip@elplusplus.com>"]
+maintainers = ["ACDC Plus"]
+license = "Proprietary"
 readme = "README.md"
 
 [tool.poetry.dependencies]

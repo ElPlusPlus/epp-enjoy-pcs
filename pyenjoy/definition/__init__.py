@@ -1,5 +1,5 @@
-from pypcs.definition.register_names import *
-from pypcs.definition.register_values import *
+from pyenjoy.definition.register_names import *
+from pyenjoy.definition.register_values import *
 
 modbus_map = {
     # AC Output Voltages & Currents

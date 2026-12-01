@@ -7,8 +7,8 @@ import argparse
 import asyncio
 import sys
 
-from pypcs import AsyncPcsClient
-from pypcs.definition.register_names import module_sn_n
+from pyenjoy import AsyncPcsClient
+from pyenjoy.definition.register_names import module_sn_n
 
 
 async def read_module_sn(host: str, port: int) -> int:

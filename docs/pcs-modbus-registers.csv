@@ -14,15 +14,15 @@ Address,Count,Register name,Item (protocol V1.22),Data type,Access,Unit,Gain,Not
 0x0900,1,InsulationDetectionEnable,Insulation detection enabled,I16,RW,,1,Write 1 to start detection; auto-resets (software >= 5.13.0)
 0x0913,1,InsulationRx,Insulation detection value Rx,U16,RO,kΩ,1,
 0x0914,1,InsulationRy,Insulation detection value Ry,U16,RO,kΩ,1,
-0x0C00,1,BmsVoltage,BMS voltage,I16,RO,,1,Unit/gain not documented
-0x0C01,1,BmsCurrent,BMS current,I16,RO,,1,Unit/gain not documented
-0x0C02,1,BmsTemperature,BMS temperature,I16,RO,,1,Unit/gain not documented
-0x0C03,1,BmsSoc,BMS SOC,I16,RO,,1,Unit/gain not documented
-0x0C04,1,BmsSoh,BMS SOH,I16,RO,,1,Unit/gain not documented
-0x0C05,1,BmsChargeCurrentLimit,BMS charge current limit,I16,RO,,1,Unit/gain not documented
-0x0C06,1,BmsDischargeCurrentLimit,BMS discharge current limit,I16,RO,,1,Unit/gain not documented
-0x0C07,1,BmsChargeVoltageLimit,BMS charge voltage limit,I16,RO,,1,Unit/gain not documented
-0x0C08,1,BmsDischargeVoltageLimit,BMS discharge voltage limit,I16,RO,,1,Unit/gain not documented
+0x0C00,1,BmsVoltage,BMS voltage,I16,RO,V,0.1,From Pylon CAN protocol V1.21 frame 0x4210; not verified on hardware
+0x0C01,1,BmsCurrent,BMS current,I16,RO,A,0.1,From Pylon CAN protocol V1.21 frame 0x4210; not verified on hardware
+0x0C02,1,BmsTemperature,BMS temperature,I16,RO,℃,0.1,From Pylon CAN protocol V1.21 frame 0x4210; not verified on hardware
+0x0C03,1,BmsSoc,BMS SOC,I16,RO,%,1,From Pylon CAN protocol V1.21 frame 0x4210; not verified on hardware
+0x0C04,1,BmsSoh,BMS SOH,I16,RO,%,1,From Pylon CAN protocol V1.21 frame 0x4210; not verified on hardware
+0x0C05,1,BmsChargeCurrentLimit,BMS charge current limit,I16,RO,A,0.1,From Pylon CAN protocol V1.21 frame 0x4220; not verified on hardware
+0x0C06,1,BmsDischargeCurrentLimit,BMS discharge current limit,I16,RO,A,0.1,From Pylon CAN protocol V1.21 frame 0x4220; not verified on hardware
+0x0C07,1,BmsChargeVoltageLimit,BMS charge voltage limit,I16,RO,V,0.1,From Pylon CAN protocol V1.21 frame 0x4220; not verified on hardware
+0x0C08,1,BmsDischargeVoltageLimit,BMS discharge voltage limit,I16,RO,V,0.1,From Pylon CAN protocol V1.21 frame 0x4220; not verified on hardware
 0x0C09,1,BmsMaxChargingPower,BMS maximum charging power,I16,RO,,1,Unit/gain not documented
 0x0C0A,1,BmsMaxDischargingPower,BMS maximum discharging power,I16,RO,,1,Unit/gain not documented
 0x0C0B,1,BmsChargedEnergy,BMS charged energy,I16,RO,,1,Unit/gain not documented
@@ -31,10 +31,10 @@ Address,Count,Register name,Item (protocol V1.22),Data type,Access,Unit,Gain,Not
 0x0C0E,1,BmsFaultStatus1,BMS fault status 1,U16,RO,,1,Unit/gain not documented
 0x0C0F,1,BmsFaultStatus2,BMS fault status 2,U16,RO,,1,Unit/gain not documented
 0x0C10,1,BmsFaultStatus3,BMS fault status 3,U16,RO,,1,Unit/gain not documented
-0x0C11,1,BmsCellMaxVoltage,BMS cell maximum voltage,I16,RO,,1,Unit/gain not documented
-0x0C12,1,BmsCellMinVoltage,BMS cell minimum voltage,I16,RO,,1,Unit/gain not documented
-0x0C13,1,BmsCellMaxTemperature,BMS cell maximum temperature,I16,RO,,1,Unit/gain not documented
-0x0C14,1,BmsCellMinTemperature,BMS cell minimum temperature,I16,RO,,1,Unit/gain not documented
+0x0C11,1,BmsCellMaxVoltage,BMS cell maximum voltage,I16,RO,V,0.001,From Pylon CAN protocol V1.21 frame 0x4230; not verified on hardware
+0x0C12,1,BmsCellMinVoltage,BMS cell minimum voltage,I16,RO,V,0.001,From Pylon CAN protocol V1.21 frame 0x4230; not verified on hardware
+0x0C13,1,BmsCellMaxTemperature,BMS cell maximum temperature,I16,RO,℃,0.1,From Pylon CAN protocol V1.21 frame 0x4240; not verified on hardware
+0x0C14,1,BmsCellMinTemperature,BMS cell minimum temperature,I16,RO,℃,0.1,From Pylon CAN protocol V1.21 frame 0x4240; not verified on hardware
 0x0C15,1,BmsCellMaxSoc,BMS cell maximum SOC,I16,RO,,1,Unit/gain not documented
 0x0C16,1,BmsCellMinSoc,BMS cell minimum SOC,I16,RO,,1,Unit/gain not documented
 0x0C17,1,BmsBatteryStatusInfo,BMS battery status information,U16,RO,,1,Unit/gain not documented
@@ -89,14 +89,14 @@ Address,Count,Register name,Item (protocol V1.22),Data type,Access,Unit,Gain,Not
 0x1651,1,CvToFloatCurrent,Constant voltage to float charging current point,U16,RW,A,0.1,
 0x1653,1,FloatChargeVoltage,Battery float charge voltage point,U16,RW,V,0.1,
 0x1654,1,FloatToCcCurrent,Float charge to constant current point,U16,RW,A,0.1,
-0x1700,1,HwFaultWord1,Hardware fault word 1,B16,RO,,1,Bit meanings in pypcs/definition/fault_codes.py
-0x1701,1,HwFaultWord2,Hardware fault word 2,B16,RO,,1,Bit meanings in pypcs/definition/fault_codes.py
-0x1702,1,GridFaultWord,Grid fault word,B16,RO,,1,Bit meanings in pypcs/definition/fault_codes.py
-0x1703,1,BusFaultWord,Bus fault word,B16,RO,,1,Bit meanings in pypcs/definition/fault_codes.py
-0x1704,1,AcCapFaultWord,AC capacitor fault word,B16,RO,,1,Bit meanings in pypcs/definition/fault_codes.py
-0x1705,1,SystemFaultWord,System fault word,B16,RO,,1,Bit meanings in pypcs/definition/fault_codes.py
-0x1706,1,SwitchFaultWord,Switch fault word,B16,RO,,1,Bit meanings in pypcs/definition/fault_codes.py
-0x1707,1,OtherFaultWord,Other fault words,B16,RO,,1,Bit meanings in pypcs/definition/fault_codes.py
+0x1700,1,HwFaultWord1,Hardware fault word 1,B16,RO,,1,Bit meanings in pyenjoy/definition/fault_codes.py
+0x1701,1,HwFaultWord2,Hardware fault word 2,B16,RO,,1,Bit meanings in pyenjoy/definition/fault_codes.py
+0x1702,1,GridFaultWord,Grid fault word,B16,RO,,1,Bit meanings in pyenjoy/definition/fault_codes.py
+0x1703,1,BusFaultWord,Bus fault word,B16,RO,,1,Bit meanings in pyenjoy/definition/fault_codes.py
+0x1704,1,AcCapFaultWord,AC capacitor fault word,B16,RO,,1,Bit meanings in pyenjoy/definition/fault_codes.py
+0x1705,1,SystemFaultWord,System fault word,B16,RO,,1,Bit meanings in pyenjoy/definition/fault_codes.py
+0x1706,1,SwitchFaultWord,Switch fault word,B16,RO,,1,Bit meanings in pyenjoy/definition/fault_codes.py
+0x1707,1,OtherFaultWord,Other fault words,B16,RO,,1,Bit meanings in pyenjoy/definition/fault_codes.py
 0x2227,1,OffGridVoltage,Off-grid voltage setting,I16,RW,,1,4096 = 400 V line voltage; 3891 = 380 V
 0x501B,1,OperationMode,Module operation mode setting,U16,RW,,1,1 current source; 0 DC voltage source
 0x5021,1,ParallelModuleCount,Number of parallel modules,U16,RW,,1,
