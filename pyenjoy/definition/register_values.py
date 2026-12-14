@@ -126,8 +126,12 @@ bms_charge_voltage_limit            = ModbusRegister(0x0C07, 1, 3, ModbusType.I1
 bms_discharge_voltage_limit         = ModbusRegister(0x0C08, 1, 3, ModbusType.I16, ModbusUnit.VOLT, RO, gain=1)
 bms_max_charging_power              = ModbusRegister(0x0C09, 1, 3, ModbusType.I16, ModbusUnit.KW, RO, gain=0.1)
 bms_max_discharging_power           = ModbusRegister(0x0C0A, 1, 3, ModbusType.I16, ModbusUnit.KW, RO, gain=0.1)
-bms_charged_energy                  = ModbusRegister(0x0C0B, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
-bms_discharged_energy               = ModbusRegister(0x0C0C, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
+# 0x0C0B/0x0C0C are not lifetime counters despite their names: the energy the battery can
+# still charge / still discharge, 0.1 kWh. They fall while idle, and on hardware
+# 0x0C0C / (0x0C0B + 0x0C0C) matched the SoC (840 / 2090 = 40.2 % at SoC 41 %).
+# Their sum is the usable capacity (~209 kWh on a 240-cell 280 Ah pack). Inferred, not documented.
+bms_charged_energy                  = ModbusRegister(0x0C0B, 1, 3, ModbusType.I16, ModbusUnit.KWH, RO, gain=0.1)
+bms_discharged_energy               = ModbusRegister(0x0C0C, 1, 3, ModbusType.I16, ModbusUnit.KWH, RO, gain=0.1)
 bms_status                          = ModbusRegister(0x0C0D, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
 bms_fault_status1                   = ModbusRegister(0x0C0E, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
 bms_fault_status2                   = ModbusRegister(0x0C0F, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
