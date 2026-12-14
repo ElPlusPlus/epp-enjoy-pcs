@@ -112,7 +112,8 @@ other_fault_word    = ModbusRegister(0x1707, 1, 3, ModbusType.B16, ModbusUnit.NO
 # resolutions in the Pylon high-voltage CAN protocol V1.21 (frames 0x4210-0x4240, see
 # docs/). Assumes the PCS stores the decoded value (CAN offsets removed, hence signed).
 # Verified on hardware (Pylon, 240 LFP cells): SoC/SoH are 0.1 %, the pack
-# voltage limits 1 V (raw 864 = 3.6 V/cell). The rest is NOT yet verified.
+# voltage limits 1 V (raw 864 = 3.6 V/cell), the max charging/discharging power 0.1 kW
+# (raw 1625 = 162.5 kW, inferred from the pack size). The rest is NOT yet verified.
 # The other registers have no Pylon counterpart: raw (gain=1).
 bms_voltage                         = ModbusRegister(0x0C00, 1, 3, ModbusType.I16, ModbusUnit.VOLT, RO, gain=0.1)
 bms_current                         = ModbusRegister(0x0C01, 1, 3, ModbusType.I16, ModbusUnit.AMPERE, RO, gain=0.1)
@@ -123,8 +124,8 @@ bms_charge_current_limit            = ModbusRegister(0x0C05, 1, 3, ModbusType.I1
 bms_discharge_current_limit         = ModbusRegister(0x0C06, 1, 3, ModbusType.I16, ModbusUnit.AMPERE, RO, gain=0.1)
 bms_charge_voltage_limit            = ModbusRegister(0x0C07, 1, 3, ModbusType.I16, ModbusUnit.VOLT, RO, gain=1)
 bms_discharge_voltage_limit         = ModbusRegister(0x0C08, 1, 3, ModbusType.I16, ModbusUnit.VOLT, RO, gain=1)
-bms_max_charging_power              = ModbusRegister(0x0C09, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
-bms_max_discharging_power           = ModbusRegister(0x0C0A, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
+bms_max_charging_power              = ModbusRegister(0x0C09, 1, 3, ModbusType.I16, ModbusUnit.KW, RO, gain=0.1)
+bms_max_discharging_power           = ModbusRegister(0x0C0A, 1, 3, ModbusType.I16, ModbusUnit.KW, RO, gain=0.1)
 bms_charged_energy                  = ModbusRegister(0x0C0B, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
 bms_discharged_energy               = ModbusRegister(0x0C0C, 1, 3, ModbusType.I16, ModbusUnit.NONE, RO, gain=1)
 bms_status                          = ModbusRegister(0x0C0D, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
