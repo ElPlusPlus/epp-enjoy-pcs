@@ -151,6 +151,70 @@ can_baud_rate_non_std = ModbusRegister(0x0C56, 1, 3, ModbusType.U16, ModbusUnit.
 # BMS/CAN setup procedure sets it (see configure_bms_can.py).
 harmonic_control_config4 = ModbusRegister(0x0206, 1, 3, ModbusType.B16, ModbusUnit.NONE, RW, gain=1)
 
+# ─── BMS Parameters (extended) ──────────────────────────────────────────────
+# 0x0C51-0x0C89, from the vendor's BMS register list (docs/bms-registers.csv). That list gives
+# no units or gains, so these are raw values (gain=1). Registers it marks W are RW here.
+bms_discharge_current_limit_0c51    = ModbusRegister(0x0C51, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_manufacturer_info_bak           = ModbusRegister(0x0C53, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
+bms_original_status_info            = ModbusRegister(0x0C54, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_heartbeat                       = ModbusRegister(0x0C55, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_fault_info                      = ModbusRegister(0x0C57, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_cell_max_voltage_id             = ModbusRegister(0x0C60, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_cell_min_voltage_id             = ModbusRegister(0x0C61, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_cell_max_temperature_id         = ModbusRegister(0x0C62, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_cell_min_temperature_id         = ModbusRegister(0x0C63, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_fault_info_0c64                 = ModbusRegister(0x0C64, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_alarm_info                      = ModbusRegister(0x0C65, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_protection_info                 = ModbusRegister(0x0C66, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_prohibit_charging_info          = ModbusRegister(0x0C67, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_prohibit_discharging_info       = ModbusRegister(0x0C68, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_sop                             = ModbusRegister(0x0C69, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_heartbeat_bak                   = ModbusRegister(0x0C6A, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_cycle_period                    = ModbusRegister(0x0C6B, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_soe                             = ModbusRegister(0x0C6C, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_fault_extension1                = ModbusRegister(0x0C6D, 1, 3, ModbusType.B16, ModbusUnit.NONE, RO, gain=1)
+bms_fault_extension2                = ModbusRegister(0x0C6E, 1, 3, ModbusType.B16, ModbusUnit.NONE, RO, gain=1)
+bms_fault_extension3                = ModbusRegister(0x0C6F, 1, 3, ModbusType.B16, ModbusUnit.NONE, RO, gain=1)
+bms_alarm_status_extension1         = ModbusRegister(0x0C70, 1, 3, ModbusType.B16, ModbusUnit.NONE, RO, gain=1)
+bms_module_max_voltage              = ModbusRegister(0x0C71, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_module_min_voltage              = ModbusRegister(0x0C72, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_module_max_voltage_number       = ModbusRegister(0x0C73, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_module_min_voltage_number       = ModbusRegister(0x0C74, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_module_max_temperature          = ModbusRegister(0x0C75, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_module_min_temperature          = ModbusRegister(0x0C76, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_module_max_temperature_number   = ModbusRegister(0x0C77, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_module_min_temperature_number   = ModbusRegister(0x0C78, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_terminal_max_temperature        = ModbusRegister(0x0C79, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_terminal_min_temperature        = ModbusRegister(0x0C7A, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_terminal_max_temperature_number = ModbusRegister(0x0C7B, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_terminal_min_temperature_number = ModbusRegister(0x0C7C, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_system_operating_status         = ModbusRegister(0x0C7D, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+bms_cell_alarm_max_power            = ModbusRegister(0x0C80, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
+bms_address                         = ModbusRegister(0x0C81, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
+bms_power_after_voltage_limit       = ModbusRegister(0x0C82, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
+pylon_average_charge_power          = ModbusRegister(0x0C88, 1, 3, ModbusType.I16, ModbusUnit.NONE, RW, gain=1)
+pylon_boost_charge_power            = ModbusRegister(0x0C89, 1, 3, ModbusType.I16, ModbusUnit.NONE, RW, gain=1)
+
+# 0x0C90-0x0C9F: energy counters, High word first → U32. The vendor list marks them W, but they
+# are read-only here: set() writes single registers only. Unit not documented (0x6010-0x601E,
+# the PCS's own counters with the same names, are kWh).
+bms_dc_history_charge               = ModbusRegister(0x0C90, 2, 3, ModbusType.U32, ModbusUnit.NONE, RO, gain=1)
+bms_dc_daily_charge                 = ModbusRegister(0x0C92, 2, 3, ModbusType.U32, ModbusUnit.NONE, RO, gain=1)
+bms_dc_history_discharge            = ModbusRegister(0x0C94, 2, 3, ModbusType.U32, ModbusUnit.NONE, RO, gain=1)
+bms_dc_daily_discharge              = ModbusRegister(0x0C96, 2, 3, ModbusType.U32, ModbusUnit.NONE, RO, gain=1)
+bms_ac_history_charge               = ModbusRegister(0x0C98, 2, 3, ModbusType.U32, ModbusUnit.NONE, RO, gain=1)
+bms_ac_daily_charge                 = ModbusRegister(0x0C9A, 2, 3, ModbusType.U32, ModbusUnit.NONE, RO, gain=1)
+bms_ac_history_discharge            = ModbusRegister(0x0C9C, 2, 3, ModbusType.U32, ModbusUnit.NONE, RO, gain=1)
+bms_ac_daily_discharge              = ModbusRegister(0x0C9E, 2, 3, ModbusType.U32, ModbusUnit.NONE, RO, gain=1)
+
+# 0x0CA0-0x0CA5: EEPROM bookkeeping and status words for other vendors' BMS/PCS.
+energy_save_flag                    = ModbusRegister(0x0CA0, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+eeprom_save_count                   = ModbusRegister(0x0CA1, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+eeprom_save_time_counter            = ModbusRegister(0x0CA2, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+hengying_shutdown_command           = ModbusRegister(0x0CA3, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+chint_pcs_status_to_bms             = ModbusRegister(0x0CA4, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+power_association_pcs_status        = ModbusRegister(0x0CA5, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+
 # ─── Main Contactor ──────────────────────────────────────────────────────────
 # 0x0E00-0x0E04  FC3
 main_contactor_command_status = ModbusRegister(0x0E00, 1, 3, ModbusType.B16, ModbusUnit.NONE, RO, gain=1)

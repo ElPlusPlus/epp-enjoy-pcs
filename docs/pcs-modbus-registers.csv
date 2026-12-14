@@ -46,6 +46,60 @@ Address,Count,Register name,Item (protocol V1.22),Data type,Access,Unit,Gain,Not
 0x0C50,1,BmsChargeCurrentLimit0C50,BMS charge current limit (0x0C50),U16,RO,,1,Unit/gain not documented
 0x0C52,1,BmsManufacturerInfo,BMS Manufacturer Information,U16,RW,,1,
 0x0C56,1,CanBaudRateNonStd,CAN Baud Rate (Non-standard Setting),U16,RW,,1,
+0x0C51,1,BmsDischargeCurrentLimit0C51,BMS discharge current limit (0x0C51),U16,RO,,1,Unit/gain not documented
+0x0C53,1,BmsManufacturerInfoBak,BMS Manufacturer Information Bak,U16,RW,,1,
+0x0C54,1,BmsOriginalStatusInfo,BMS original status information,U16,RO,,1,Unit/gain not documented
+0x0C55,1,BmsHeartbeat,BMS heartbeat information,U16,RO,,1,Unit/gain not documented
+0x0C57,1,BmsFaultInfo,BMS fault information (0x0C57),U16,RO,,1,Unit/gain not documented
+0x0C60,1,BmsCellMaxVoltageId,BMS cell maximum voltage ID,U16,RO,,1,
+0x0C61,1,BmsCellMinVoltageId,BMS cell minimum voltage ID,U16,RO,,1,
+0x0C62,1,BmsCellMaxTemperatureId,BMS cell maximum temperature ID,U16,RO,,1,
+0x0C63,1,BmsCellMinTemperatureId,BMS cell minimum temperature ID,U16,RO,,1,
+0x0C64,1,BmsFaultInfo0C64,BMS fault information (0x0C64),U16,RO,,1,Unit/gain not documented
+0x0C65,1,BmsAlarmInfo,BMS alarm information,U16,RO,,1,Unit/gain not documented
+0x0C66,1,BmsProtectionInfo,BMS protection information,U16,RO,,1,Unit/gain not documented
+0x0C67,1,BmsProhibitChargingInfo,BMS prohibit charging information,U16,RO,,1,Unit/gain not documented
+0x0C68,1,BmsProhibitDischargingInfo,BMS prohibit discharging information,U16,RO,,1,Unit/gain not documented
+0x0C69,1,BmsSop,BMS SOP,U16,RO,,1,Unit/gain not documented
+0x0C6A,1,BmsHeartbeatBak,BMS heartbeat bak,U16,RO,,1,Unit/gain not documented
+0x0C6B,1,BmsCyclePeriod,Cycle period (Pylon),U16,RO,,1,Unit/gain not documented
+0x0C6C,1,BmsSoe,SOE (Pylon),U16,RO,,1,Unit/gain not documented
+0x0C6D,1,BmsFaultExtension1,Fault extension 1 (Pylon),B16,RO,,1,Bit meanings not documented
+0x0C6E,1,BmsFaultExtension2,Fault extension 2 (Pylon),B16,RO,,1,Bit meanings not documented
+0x0C6F,1,BmsFaultExtension3,Fault extension 3 (Pylon),B16,RO,,1,Bit meanings not documented
+0x0C70,1,BmsAlarmStatusExtension1,Alarm status extension 1 (Pylon),B16,RO,,1,Bit meanings not documented
+0x0C71,1,BmsModuleMaxVoltage,Highest battery module voltage,U16,RO,,1,Unit/gain not documented
+0x0C72,1,BmsModuleMinVoltage,Lowest battery module voltage,U16,RO,,1,Unit/gain not documented
+0x0C73,1,BmsModuleMaxVoltageNumber,Highest battery module voltage number,U16,RO,,1,
+0x0C74,1,BmsModuleMinVoltageNumber,Lowest battery module voltage number,U16,RO,,1,
+0x0C75,1,BmsModuleMaxTemperature,Highest battery module temperature,U16,RO,,1,Unit/gain not documented
+0x0C76,1,BmsModuleMinTemperature,Lowest battery module temperature,U16,RO,,1,Unit/gain not documented
+0x0C77,1,BmsModuleMaxTemperatureNumber,Highest battery module temperature number,U16,RO,,1,
+0x0C78,1,BmsModuleMinTemperatureNumber,Lowest battery module temperature number,U16,RO,,1,
+0x0C79,1,BmsTerminalMaxTemperature,Highest terminal temperature,U16,RO,,1,Unit/gain not documented
+0x0C7A,1,BmsTerminalMinTemperature,Lowest terminal temperature,U16,RO,,1,Unit/gain not documented
+0x0C7B,1,BmsTerminalMaxTemperatureNumber,Highest terminal temperature number,U16,RO,,1,
+0x0C7C,1,BmsTerminalMinTemperatureNumber,Lowest terminal temperature number,U16,RO,,1,
+0x0C7D,1,BmsSystemOperatingStatus,System operating status,U16,RO,,1,Unit/gain not documented
+0x0C80,1,BmsCellAlarmMaxPower,BMS cell alarm maximum charge and discharge power,U16,RW,,1,Unit/gain not documented
+0x0C81,1,BmsAddress,BMS address setting,U16,RW,,1,Default: 1
+0x0C82,1,BmsPowerAfterVoltageLimit,Power allowed after reaching charge or discharge voltage limit,U16,RW,,1,Unit/gain not documented
+0x0C88,1,PylonAverageChargePower,Pylon average charge power setting,I16,RW,,1,Negative: charging; default 0.25Pn. Unit/gain not documented
+0x0C89,1,PylonBoostChargePower,Pylon boost charge power setting,I16,RW,,1,Negative: charging; default Pn. Unit/gain not documented
+0x0C90,2,BmsDcHistoryCharge,Historical DC charging energy,U32,RO,,1,High word at 0x0C90; low word at 0x0C91. Unit not documented; marked W in the vendor list
+0x0C92,2,BmsDcDailyCharge,Daily DC charging energy,U32,RO,,1,High word at 0x0C92; low word at 0x0C93. Unit not documented; marked W in the vendor list
+0x0C94,2,BmsDcHistoryDischarge,Historical DC discharging energy,U32,RO,,1,High word at 0x0C94; low word at 0x0C95. Unit not documented; marked W in the vendor list
+0x0C96,2,BmsDcDailyDischarge,Daily DC discharging energy,U32,RO,,1,High word at 0x0C96; low word at 0x0C97. Unit not documented; marked W in the vendor list
+0x0C98,2,BmsAcHistoryCharge,Historical AC charging energy,U32,RO,,1,High word at 0x0C98; low word at 0x0C99. Unit not documented; marked W in the vendor list
+0x0C9A,2,BmsAcDailyCharge,Daily AC charging energy,U32,RO,,1,High word at 0x0C9A; low word at 0x0C9B. Unit not documented; marked W in the vendor list
+0x0C9C,2,BmsAcHistoryDischarge,Historical AC discharging energy,U32,RO,,1,High word at 0x0C9C; low word at 0x0C9D. Unit not documented; marked W in the vendor list
+0x0C9E,2,BmsAcDailyDischarge,Daily AC discharging energy,U32,RO,,1,High word at 0x0C9E; low word at 0x0C9F. Unit not documented; marked W in the vendor list
+0x0CA0,1,EnergySaveFlag,Energy save flag,U16,RO,,1,
+0x0CA1,1,EepromSaveCount,EEPROM save count,U16,RO,,1,
+0x0CA2,1,EepromSaveTimeCounter,EEPROM save time counter,U16,RO,,1,
+0x0CA3,1,HengyingShutdownCommand,Hengying shutdown command,U16,RO,,1,
+0x0CA4,1,ChintPcsStatusToBms,Chint PCS status sent to BMS,U16,RO,,1,
+0x0CA5,1,PowerAssociationPcsStatus,Power Association PCS status,U16,RO,,1,
 0x0E00,1,MainContactorCommandStatus,Main contactor command status,B16,RO,,1,
 0x0E01,1,MainContactorStateMachine,Main contactor state machine,I16,RO,,1,
 0x0E02,1,MainContactorStatus,Main contactor status,I16,RO,,1,
