@@ -141,7 +141,10 @@ Address,Count,Register name,Item (protocol V1.22),Data type,Access,Unit,Gain,Not
 0x1641,1,DcOvercurrentProtection,DC overcurrent protection point,U16,RW,A,0.1,
 0x1643,1,CcCvBatteryVoltage,Constant current constant voltage battery voltage point,U16,RW,V,0.1,
 0x1644,1,ConstantVoltageCharging,Battery constant voltage charging voltage,U16,RW,V,0.1,
-0x1648,1,EmsCommTimeout,EMS (BMS) communication failure time threshold,U16,RW,s,1,
+0x1648,1,EmsCommTimeout,EMS (BMS) communication failure time threshold,U16,RW,s,1,V1.9: 1 s per unit on domestic modules; 0.01 s on export modules (12000 = 120.00 s)
+0x506C,1,StsEnable,STS enable (protocol V1.6+),U16,RW,,1,1 = enabled; 0 = not enabled; PCS+STS systems only
+0x0219,1,StsConductionStatus,STS conduction status (protocol V1.7+),U16,RO,,1,1 = STS on; 0 = STS off; modules shipped after 2025-11-06
+0x021A,1,StsGridStatus,STS grid status (protocol V1.7+),U16,RO,,1,Bits 0-1: 1 normal / 3 abnormal; bit 2 synchronized; bit 3 non-standard mode; bit 4 bypass SCR failure
 0x1650,1,MaxCvTime,Maximum time limit for constant voltage charging,U16,RW,min,0.1,
 0x1651,1,CvToFloatCurrent,Constant voltage to float charging current point,U16,RW,A,0.1,
 0x1653,1,FloatChargeVoltage,Battery float charge voltage point,U16,RW,V,0.1,
