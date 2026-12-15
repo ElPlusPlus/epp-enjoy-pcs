@@ -55,6 +55,7 @@ total_bus_voltage   = ModbusRegister(0x6050, 1, 3, ModbusType.I16, ModbusUnit.VO
 positive_bus_voltage = ModbusRegister(0x6051, 1, 3, ModbusType.I16, ModbusUnit.VOLT,   RO, gain=0.1)
 negative_bus_voltage = ModbusRegister(0x6052, 1, 3, ModbusType.I16, ModbusUnit.VOLT,   RO, gain=0.1)
 battery_voltage     = ModbusRegister(0x6053, 1, 3, ModbusType.I16, ModbusUnit.VOLT,   RO, gain=0.1)
+# 0x6054-0x6056: positive = discharge, negative = charge (protocol V1.6+)
 battery_current     = ModbusRegister(0x6054, 1, 3, ModbusType.I16, ModbusUnit.AMPERE, RO, gain=0.1)
 dc_power            = ModbusRegister(0x6055, 1, 3, ModbusType.I16, ModbusUnit.KW,     RO, gain=0.1)
 total_dc_current    = ModbusRegister(0x6056, 1, 3, ModbusType.I16, ModbusUnit.AMPERE, RO, gain=0.1)
@@ -232,8 +233,13 @@ main_contactor_opening_time   = ModbusRegister(0x0E04, 1, 3, ModbusType.I16, Mod
 
 # ─── Read/Write: Power Setpoints ─────────────────────────────────────────────
 # positive = discharge, negative = charge
-set_active_power   = ModbusRegister(0x0D57, 1, 3, ModbusType.I16, ModbusUnit.KW,   RW, gain=0.1)
-set_reactive_power = ModbusRegister(0x0D58, 1, 3, ModbusType.I16, ModbusUnit.KVAR, RW, gain=0.1)
+# Protocol V1.6 (2025-09-30) moved the setpoints from 0x0D57/0x0D58 to 0x500E/0x500F. On a PCS
+# with DSP 7.0.24 a -5 kW setpoint written to 0x0D57 read back but the PCS stayed in standby.
+set_active_power   = ModbusRegister(0x500E, 1, 3, ModbusType.I16, ModbusUnit.KW,   RW, gain=0.1)
+set_reactive_power = ModbusRegister(0x500F, 1, 3, ModbusType.I16, ModbusUnit.KVAR, RW, gain=0.1)
+# The pre-V1.6 addresses, for older PCS software and for comparison.
+set_active_power_0d57   = ModbusRegister(0x0D57, 1, 3, ModbusType.I16, ModbusUnit.KW,   RW, gain=0.1)
+set_reactive_power_0d58 = ModbusRegister(0x0D58, 1, 3, ModbusType.I16, ModbusUnit.KVAR, RW, gain=0.1)
 
 # Single-phase power control (enabled via 0x5060)
 set_phase_a_active_power   = ModbusRegister(0x02A6, 1, 3, ModbusType.I16, ModbusUnit.KW,   RW, gain=0.1)
@@ -293,6 +299,8 @@ float_to_cc_current   = ModbusRegister(0x1654, 1, 3, ModbusType.U16, ModbusUnit.
 power_on_off    = ModbusRegister(0x0291, 1, 3, ModbusType.I16, ModbusUnit.NONE, RW, gain=1)
 # set Bit15 to 1 to reset (in off state)
 fault_reset     = ModbusRegister(0x1400, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
+# write 1 to reset (protocol V1.6+, preferred over 0x1400 Bit15)
+fault_reset_command = ModbusRegister(0x5064, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
 # write 0x0100 to cure; auto-clears; one-time only
 cure_parameter  = ModbusRegister(0x1405, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
 # write 1 to clear charge history (off state only)
