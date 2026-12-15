@@ -1,6 +1,7 @@
 """Read the essential PCS status registers, including the power on/off command (0x0291).
 
 Read-only: nothing is written to the PCS. Shows whether the PCS is on, what it is doing,
+the mode settings (operation mode 0x501B, single-phase control 0x5060, off-grid 0x5066),
 the power setpoint and actual power, and the limits that can stop it from charging or
 discharging: the PCS's power and DC current limits, and the BMS current limits and
 prohibit flags.
@@ -18,6 +19,9 @@ from pyenjoy.definition.models import GridState
 from pyenjoy.definition.register_names import (
     module_sn_n,
     power_on_off_n,
+    operation_mode_n,
+    single_phase_power_control_n,
+    offgrid_mode_n,
     grid_offgrid_state_n,
     working_condition_n,
     set_active_power_n,
@@ -39,10 +43,22 @@ from pyenjoy.definition.register_names import (
 
 POWER_ON_OFF = {0: "off", 1: "on"}
 
+# Mode settings that decide whether the PCS follows the total setpoint (0x0D57) on the grid.
+# Expected for charging/discharging from the grid: 1, 0, 0.
+MODES = {
+    operation_mode_n:             {1: "current source mode, expected", 0: "DC voltage source mode"},
+    single_phase_power_control_n: {0: "total power control (0x0D57), expected",
+                                   1: "single-phase control: 0x0D57 ignored, per-phase setpoints used"},
+    offgrid_mode_n:               {0: "grid-connected, expected", 1: "off-grid enabled"},
+}
+
 # (register, label)
 REGISTERS = [
     (module_sn_n,                   "Module SN"),
     (power_on_off_n,                "Power on/off command"),
+    (operation_mode_n,              "Operation mode"),
+    (single_phase_power_control_n,  "Single-phase power control"),
+    (offgrid_mode_n,                "Off-grid mode"),
     (grid_offgrid_state_n,          "Grid/off-grid state"),
     (working_condition_n,           "Working condition"),
     (set_active_power_n,            "Active power setpoint"),
@@ -95,6 +111,8 @@ def describe(name: str, value) -> str:
         return str(value).strip("\x00 ")
     if name == power_on_off_n:
         return f"{value} ({POWER_ON_OFF.get(value, 'unknown')})"
+    if name in MODES:
+        return f"{value} ({MODES[name].get(value, 'unknown')})"
     if name == grid_offgrid_state_n:
         try:
             return f"{value} ({GridState(value).name})"
