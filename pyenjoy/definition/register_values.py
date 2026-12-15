@@ -121,8 +121,10 @@ bms_current                         = ModbusRegister(0x0C01, 1, 3, ModbusType.I1
 bms_temperature                     = ModbusRegister(0x0C02, 1, 3, ModbusType.I16, ModbusUnit.CELSIUS, RO, gain=0.1)
 bms_soc                             = ModbusRegister(0x0C03, 1, 3, ModbusType.I16, ModbusUnit.PERCENTAGE, RO, gain=0.1)
 bms_soh                             = ModbusRegister(0x0C04, 1, 3, ModbusType.I16, ModbusUnit.PERCENTAGE, RO, gain=0.1)
-bms_charge_current_limit            = ModbusRegister(0x0C05, 1, 3, ModbusType.I16, ModbusUnit.AMPERE, RO, gain=0.1)
-bms_discharge_current_limit         = ModbusRegister(0x0C06, 1, 3, ModbusType.I16, ModbusUnit.AMPERE, RO, gain=0.1)
+# 0x0C05/0x0C06 are writable (Enjoy, 2026-12-15): while they are 0 the PCS applies no power.
+# Defaults and unit (A or 0.1 A) not confirmed yet; see test_bms_limits.py.
+bms_charge_current_limit            = ModbusRegister(0x0C05, 1, 3, ModbusType.I16, ModbusUnit.AMPERE, RW, gain=0.1)
+bms_discharge_current_limit         = ModbusRegister(0x0C06, 1, 3, ModbusType.I16, ModbusUnit.AMPERE, RW, gain=0.1)
 bms_charge_voltage_limit            = ModbusRegister(0x0C07, 1, 3, ModbusType.I16, ModbusUnit.VOLT, RO, gain=1)
 bms_discharge_voltage_limit         = ModbusRegister(0x0C08, 1, 3, ModbusType.I16, ModbusUnit.VOLT, RO, gain=1)
 bms_max_charging_power              = ModbusRegister(0x0C09, 1, 3, ModbusType.I16, ModbusUnit.KW, RO, gain=0.1)
