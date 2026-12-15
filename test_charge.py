@@ -3,13 +3,15 @@
 What epp does for CHARGE, per the protocol (5.2.2): power on (0x0291 = 1, the PCS starts
 after ~10 s), then write a negative active power setpoint (0x0D57, < 0 charge).
 
-Whether the PCS is on is checked with three registers, printed every second while it
+Whether the PCS is ready is checked with three registers, printed every second while it
 starts:
   0x0291  power on/off command, read back (1 = on)
   0x605C  grid/off-grid state (only filled by newer PCS software)
   0x6057  working condition: all zeros stop, bits 0+1 starting, 0+2 standby,
           0+3 or 0+8 running, bit 6 fault
-The PCS counts as on when 0x605C is past STOP/POWER_ON or 0x6057 bit 0 is set.
+The PCS is ready for a setpoint once it is in standby or running (0x605C STANDBY or later,
+or 0x6057 bits 0+2 / 0+3 / 0+8). On site it took ~31 s to start and ~36 s to reach standby,
+so the script waits up to 120 s. A setpoint written while it is still starting is lost.
 
 While charging it prints the AC and DC power, battery current and BMS values every few
 seconds, and at the end how far the energy counters and the BMS energy left moved.
@@ -49,11 +51,12 @@ from pyenjoy.definition.register_names import (
 )
 
 SAMPLE_INTERVAL_S = 5
-BOOT_TIMEOUT_S = 60
+BOOT_TIMEOUT_S = 120
 
 # Registers printed while charging: (register, column header).
 SAMPLES = [
     (power_on_off_n,             "0x0291"),
+    (set_active_power_n,         "Set kW"),
     (grid_offgrid_state_n,       "0x605C        "),
     (working_condition_n,        "0x6057          "),
     (ac_total_active_power_n,    "AC kW"),
@@ -119,9 +122,11 @@ def working_condition_name(bits) -> str:
 
 
 def is_on(state, working_condition) -> bool:
+    """Standby or running: ready for a power setpoint. Starting (POWER_ON, 0x6057 bits 0+1)
+    is not ready yet."""
     if state not in (None, GridState.STOP.value, GridState.POWER_ON.value, GridState.FAULT.value):
         return True
-    return bit(working_condition, 0) and not bit(working_condition, 6)
+    return working_condition_name(working_condition) in ("standby", "running")
 
 
 def is_fault(state, working_condition) -> bool:
@@ -143,13 +148,14 @@ def describe_power_state(command, state, working_condition) -> str:
 
 async def print_sample(client: AsyncPcsClient, elapsed: float):
     values = [await read(client, name) for name, _ in SAMPLES]
-    if values[1] is not None:
-        values[1] = grid_state_name(values[1])
+    values = [grid_state_name(v) if name == grid_offgrid_state_n and v is not None else v
+              for (name, _), v in zip(SAMPLES, values)]
     print(f"  {elapsed:>5.0f}s  " + "  ".join(f"{fmt(v):>{len(h)}}" for v, (_, h) in zip(values, SAMPLES)))
 
 
 async def power_on_and_wait(client: AsyncPcsClient, timeout_s: float) -> bool:
-    """Write 0x0291 = 1 and print the three power-on registers every second until the PCS is on."""
+    """Write 0x0291 = 1 and print the three power-on registers every second until the PCS is
+    in standby or running."""
     print("Writing 0x0291 = 1 (power on)")
     if not await client.power_on():
         print("ERROR: the write to 0x0291 failed")
@@ -160,14 +166,14 @@ async def power_on_and_wait(client: AsyncPcsClient, timeout_s: float) -> bool:
         command, state, working_condition = await read_power_state(client)
         print(f"  {time.monotonic() - start:>3.0f}s  {describe_power_state(command, state, working_condition)}")
         if is_on(state, working_condition):
-            print("PCS is on")
+            print("PCS is ready (standby or running)")
             return True
         if is_fault(state, working_condition):
             print(f"ERROR: the PCS went into fault: {await client.get_faults()}")
             return False
         await asyncio.sleep(1)
 
-    print(f"\nERROR: the PCS did not turn on within {timeout_s} s")
+    print(f"\nERROR: the PCS did not reach standby within {timeout_s} s")
     if command == 1:
         print("  0x0291 reads 1: the PCS kept the power-on command but did not start.")
     elif command == 0:
@@ -206,7 +212,7 @@ async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: f
         before = {name: await read(client, name) for name, _ in COUNTERS}
 
         if is_on(state, working_condition):
-            print("PCS is already on: no power-on needed")
+            print("PCS is already in standby or running: no power-on needed")
         elif not await power_on_and_wait(client, BOOT_TIMEOUT_S):
             return 1
 
@@ -215,6 +221,7 @@ async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: f
         if not await client.set_charge_power_kw(power_kw):
             print("ERROR: failed to write the active power setpoint")
             return 1
+        print(f"0x0D57 read back: {fmt(await read(client, set_active_power_n))} kW")
 
         print("  " + " " * 6 + "  ".join(h for _, h in SAMPLES))
         start = time.monotonic()
