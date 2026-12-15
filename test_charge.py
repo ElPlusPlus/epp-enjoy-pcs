@@ -1,4 +1,4 @@
-"""Charge the battery at 10 kW for 30 seconds, then set the PCS back to 0 kW.
+"""Charge the battery at 5 kW for 30 seconds, then set the PCS back to 0 kW.
 
 What epp does for CHARGE: boot the PCS if it is stopped (0x0291 = 1), then write a
 negative active power setpoint (0x0D57, < 0 charge). While charging it prints the AC
@@ -10,7 +10,7 @@ script booted is shut down again afterwards; one that was already running is lef
 A faulted PCS is not touched.
 
 Usage:
-    python test_charge.py <ip> [--port 502] [--unit-id 1] [--power 10] [--seconds 30]
+    python test_charge.py <ip> [--port 502] [--unit-id 1] [--power 5] [--seconds 30]
 """
 import argparse
 import asyncio
@@ -188,7 +188,7 @@ def main() -> int:
     parser.add_argument("ip", help="IP address of the PCS")
     parser.add_argument("--port", type=int, default=502, help="Modbus TCP port (default: 502)")
     parser.add_argument("--unit-id", type=int, default=1, help="Modbus unit id (default: 1)")
-    parser.add_argument("--power", type=float, default=10.0, help="Charge power in kW (default: 10)")
+    parser.add_argument("--power", type=float, default=5.0, help="Charge power in kW (default: 5)")
     parser.add_argument("--seconds", type=float, default=30.0, help="Charge duration in seconds (default: 30)")
     args = parser.parse_args()
     if args.power <= 0:
