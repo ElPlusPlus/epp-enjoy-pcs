@@ -25,6 +25,7 @@ from pyenjoy.definition.register_names import (
     grid_offgrid_state_n,
     working_condition_n,
     set_active_power_n,
+    set_active_power_0d57_n,
     ac_total_active_power_n,
     dc_power_n,
     battery_voltage_n,
@@ -43,12 +44,12 @@ from pyenjoy.definition.register_names import (
 
 POWER_ON_OFF = {0: "off", 1: "on"}
 
-# Mode settings that decide whether the PCS follows the total setpoint (0x0D57) on the grid.
+# Mode settings that decide whether the PCS follows the total setpoint (0x500E) on the grid.
 # Expected for charging/discharging from the grid: 1, 0, 0.
 MODES = {
     operation_mode_n:             {1: "current source mode, expected", 0: "DC voltage source mode"},
-    single_phase_power_control_n: {0: "total power control (0x0D57), expected",
-                                   1: "single-phase control: 0x0D57 ignored, per-phase setpoints used"},
+    single_phase_power_control_n: {0: "total power control (0x500E), expected",
+                                   1: "single-phase control: 0x500E ignored, per-phase setpoints used"},
     offgrid_mode_n:               {0: "grid-connected, expected", 1: "off-grid enabled"},
 }
 
@@ -62,6 +63,7 @@ REGISTERS = [
     (grid_offgrid_state_n,          "Grid/off-grid state"),
     (working_condition_n,           "Working condition"),
     (set_active_power_n,            "Active power setpoint"),
+    (set_active_power_0d57_n,       "Old setpoint (pre-V1.6)"),
     (ac_total_active_power_n,       "AC active power"),
     (dc_power_n,                    "DC power"),
     (battery_voltage_n,             "Battery voltage"),

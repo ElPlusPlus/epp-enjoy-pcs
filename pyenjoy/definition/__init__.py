@@ -193,6 +193,8 @@ modbus_map = {
     # Power Setpoints
     set_active_power_n:           set_active_power,
     set_reactive_power_n:         set_reactive_power,
+    set_active_power_0d57_n:      set_active_power_0d57,
+    set_reactive_power_0d58_n:    set_reactive_power_0d58,
     set_phase_a_active_power_n:   set_phase_a_active_power,
     set_phase_a_reactive_power_n: set_phase_a_reactive_power,
     set_phase_b_active_power_n:   set_phase_b_active_power,
@@ -244,6 +246,7 @@ modbus_map = {
     # Control Commands
     power_on_off_n:   power_on_off,
     fault_reset_n:    fault_reset,
+    fault_reset_command_n: fault_reset_command,
     cure_parameter_n: cure_parameter,
     charge_reset_n:   charge_reset,
     safety_one_key_n: safety_one_key,

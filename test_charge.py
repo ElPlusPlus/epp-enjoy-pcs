@@ -1,7 +1,7 @@
 """Charge the battery at 5 kW for 30 seconds, then set the PCS back to 0 kW.
 
 What epp does for CHARGE, per the protocol (5.2.2): power on (0x0291 = 1, the PCS starts
-after ~10 s), then write a negative active power setpoint (0x0D57, < 0 charge).
+after ~10 s), then write a negative active power setpoint (0x500E, < 0 charge; 0x0D57 before protocol V1.6).
 
 Whether the PCS is ready is checked with three registers, printed every second while it
 starts:
@@ -216,12 +216,12 @@ async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: f
         elif not await power_on_and_wait(client, BOOT_TIMEOUT_S):
             return 1
 
-        print(f"\nCharging at {power_kw} kW for {seconds:.0f} s (0x0D57 = {-power_kw})")
+        print(f"\nCharging at {power_kw} kW for {seconds:.0f} s (0x500E = {-power_kw})")
         setpoint_written = True
         if not await client.set_charge_power_kw(power_kw):
             print("ERROR: failed to write the active power setpoint")
             return 1
-        print(f"0x0D57 read back: {fmt(await read(client, set_active_power_n))} kW")
+        print(f"0x500E read back: {fmt(await read(client, set_active_power_n))} kW")
 
         print("  " + " " * 6 + "  ".join(h for _, h in SAMPLES))
         start = time.monotonic()

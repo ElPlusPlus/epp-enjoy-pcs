@@ -207,8 +207,9 @@ class AsyncPcsClient:
         return await self.set(power_on_off_n, 0)
 
     async def fault_reset(self) -> bool:
-        """Reset faults: set Bit15 of 0x1400 (device must be off)."""
-        return await self.write_register(0x1400, 0x8000)
+        """Reset faults: write 1 to 0x5064 (protocol V1.6+, preferred over 0x1400 Bit15).
+        The device must be off."""
+        return await self.set(fault_reset_command_n, 1)
 
     async def set_charge_power_kw(self, kw: float) -> bool:
         """
