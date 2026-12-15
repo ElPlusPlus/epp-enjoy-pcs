@@ -1,7 +1,9 @@
 """Read the essential PCS status registers, including the power on/off command (0x0291).
 
 Read-only: nothing is written to the PCS. Shows whether the PCS is on, what it is doing,
-the power setpoint and actual power, and the BMS values that can stop it from running.
+the power setpoint and actual power, and the limits that can stop it from charging or
+discharging: the PCS's power and DC current limits, and the BMS current limits and
+prohibit flags.
 
 Usage:
     python test_status.py <ip> [--port 502] [--unit-id 1]
@@ -25,10 +27,14 @@ from pyenjoy.definition.register_names import (
     battery_current_n,
     max_charge_power_n,
     max_discharge_power_n,
+    max_charge_current_battery_n,
+    max_discharge_current_battery_n,
     bms_soc_n,
     bms_status_n,
     bms_charge_current_limit_n,
     bms_discharge_current_limit_n,
+    bms_prohibit_charging_info_n,
+    bms_prohibit_discharging_info_n,
 )
 
 POWER_ON_OFF = {0: "off", 1: "on"}
@@ -46,11 +52,19 @@ REGISTERS = [
     (battery_current_n,             "Battery current"),
     (max_charge_power_n,            "Max charge power"),
     (max_discharge_power_n,         "Max discharge power"),
+    (max_charge_current_battery_n,  "Max charge current (DC)"),
+    (max_discharge_current_battery_n, "Max discharge current (DC)"),
     (bms_soc_n,                     "BMS SoC"),
     (bms_status_n,                  "BMS status"),
     (bms_charge_current_limit_n,    "BMS charge current limit"),
     (bms_discharge_current_limit_n, "BMS discharge current limit"),
+    (bms_prohibit_charging_info_n,  "BMS prohibit charging"),
+    (bms_prohibit_discharging_info_n, "BMS prohibit discharging"),
 ]
+
+# 0x0C67/0x0C68: in the Pylon CAN protocol (frame 0x4280) 0xAA marks charging/discharging as
+# forbidden. How the PCS stores it isn't documented, so the raw value is shown in hex too.
+PROHIBIT = (bms_prohibit_charging_info_n, bms_prohibit_discharging_info_n)
 
 
 def bit(bits: str, n: int) -> bool:
@@ -88,6 +102,9 @@ def describe(name: str, value) -> str:
             return str(value)
     if name == working_condition_n:
         return f"{value} ({decode_working_condition(value)})"
+    if name in PROHIBIT:
+        forbidden = (value & 0xFF) == 0xAA or (value >> 8) == 0xAA
+        return f"{value} (0x{value:04X}{', forbidden' if forbidden else ''})"
     if isinstance(value, float):
         value = round(value, 3)
     return f"{value} {modbus_map[name].modbus_unit.value}".strip()
