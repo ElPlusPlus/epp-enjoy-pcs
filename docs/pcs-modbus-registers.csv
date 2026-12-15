@@ -19,8 +19,8 @@ Address,Count,Register name,Item (protocol V1.22),Data type,Access,Unit,Gain,Not
 0x0C02,1,BmsTemperature,BMS temperature,I16,RO,℃,0.1,From Pylon CAN protocol V1.21 frame 0x4210; not verified on hardware
 0x0C03,1,BmsSoc,BMS SOC,I16,RO,%,1,From Pylon CAN protocol V1.21 frame 0x4210; not verified on hardware
 0x0C04,1,BmsSoh,BMS SOH,I16,RO,%,1,From Pylon CAN protocol V1.21 frame 0x4210; not verified on hardware
-0x0C05,1,BmsChargeCurrentLimit,BMS charge current limit,I16,RO,A,0.1,From Pylon CAN protocol V1.21 frame 0x4220; not verified on hardware
-0x0C06,1,BmsDischargeCurrentLimit,BMS discharge current limit,I16,RO,A,0.1,From Pylon CAN protocol V1.21 frame 0x4220; not verified on hardware
+0x0C05,1,BmsChargeCurrentLimit,BMS charge current limit,I16,RW,A,0.1,Writable (Enjoy); 0 blocks all power; default and unit not confirmed
+0x0C06,1,BmsDischargeCurrentLimit,BMS discharge current limit,I16,RW,A,0.1,Writable (Enjoy); 0 blocks all power; default and unit not confirmed
 0x0C07,1,BmsChargeVoltageLimit,BMS charge voltage limit,I16,RO,V,0.1,From Pylon CAN protocol V1.21 frame 0x4220; not verified on hardware
 0x0C08,1,BmsDischargeVoltageLimit,BMS discharge voltage limit,I16,RO,V,0.1,From Pylon CAN protocol V1.21 frame 0x4220; not verified on hardware
 0x0C09,1,BmsMaxChargingPower,BMS maximum charging power,I16,RO,,1,Unit/gain not documented
