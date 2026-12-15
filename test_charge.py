@@ -21,16 +21,25 @@ to 0x508E every second (protocol V1.9: with no heartbeat within the 0x1648 timeo
 raises an alert). It sends heartbeats for HEARTBEAT_WARMUP_S before writing the setpoint.
 --no-heartbeat turns this off, to compare.
 
+--set-5060 1 (asked for by Enjoy): writes 1 to 0x5060 (grid-connected single-phase power
+independent control) before the PCS is powered on, and reads it back. With 0x5060 = 1 the PCS
+takes a setpoint per phase, so the script also writes power/3 to each of 0x02A6/0x02A8/0x02AA
+(A/B/C, kW x10, negative = charge) next to 0x500E, and sets them back to 0 at the end.
+0x5060 is NOT restored at the end: run with --set-5060 0 to set it back (0 = total power
+control, the default, which is what epp uses).
+
 The setpoint is always set back to 0 kW, also on an error or Ctrl+C. The PCS is never
 powered off: it is left on (standby at 0 kW), as epp does. A faulted PCS is not touched.
 
 Usage:
     python test_charge.py <ip> [--port 502] [--unit-id 1] [--power 5] [--seconds 30] [--no-heartbeat]
+                          [--set-5060 {0,1}]
 """
 import argparse
 import asyncio
 import sys
 import time
+from typing import Optional
 
 from pyenjoy import AsyncPcsClient
 from pyenjoy.definition.models import GridState
@@ -39,6 +48,10 @@ from pyenjoy.definition.register_names import (
     power_on_off_n,
     ems_heartbeat_n,
     ems_comm_timeout_n,
+    single_phase_power_control_n,
+    set_phase_a_active_power_n,
+    set_phase_b_active_power_n,
+    set_phase_c_active_power_n,
     grid_offgrid_state_n,
     working_condition_n,
     set_active_power_n,
@@ -230,11 +243,29 @@ async def power_on_and_wait(client: AsyncPcsClient, heartbeat: Heartbeat, timeou
     return False
 
 
+PHASE_SETPOINTS = [
+    (set_phase_a_active_power_n, "0x02A6 (A)"),
+    (set_phase_b_active_power_n, "0x02A8 (B)"),
+    (set_phase_c_active_power_n, "0x02AA (C)"),
+]
+
+
+async def write_phase_setpoints(client: AsyncPcsClient, kw_per_phase: float) -> bool:
+    ok = True
+    for name, label in PHASE_SETPOINTS:
+        written = await client.set(name, kw_per_phase)
+        ok = ok and written
+        print(f"  {label} = {kw_per_phase:+.2f} kW: {'OK' if written else 'FAILED'}, "
+              f"read back {fmt(await read(client, name))} kW")
+    return ok
+
+
 async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: float,
-                 use_heartbeat: bool = True) -> int:
+                 use_heartbeat: bool = True, set_5060: Optional[int] = None) -> int:
     client = AsyncPcsClient(host=host, port=port, unit_id=unit_id)
     heartbeat = Heartbeat(client, use_heartbeat)
     setpoint_written = False
+    single_phase = False
     before = {}
     try:
         if not await client.connect():
@@ -254,6 +285,19 @@ async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: f
         if is_fault(state, working_condition):
             print(f"ERROR: PCS is in fault, not charging: {await client.get_faults()}")
             return 1
+
+        mode_5060 = await read(client, single_phase_power_control_n)
+        print(f"Single-phase power control (0x5060): {fmt(mode_5060)}")
+        if set_5060 is not None:
+            if is_on(state, working_condition) or command == 1:
+                print("  NOTE: the PCS is already on. Enjoy's sequences change modes while it is off; "
+                      "this script doesn't power it off, so the new value may only apply after a restart.")
+            ok = await client.set(single_phase_power_control_n, set_5060)
+            mode_5060 = await read(client, single_phase_power_control_n)
+            print(f"  Writing 0x5060 = {set_5060}: {'OK' if ok else 'FAILED'}, read back {fmt(mode_5060)}")
+            if not ok:
+                return 1
+        single_phase = mode_5060 == 1
 
         max_charge = await read(client, max_charge_power_n)
         print(f"Max charge power (0x5078): {fmt(max_charge)} kW")
@@ -279,6 +323,11 @@ async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: f
             print("ERROR: failed to write the active power setpoint")
             return 1
         print(f"0x500E read back: {fmt(await read(client, set_active_power_n))} kW")
+        if single_phase:
+            print(f"0x5060 = 1: also writing {power_kw / 3:.2f} kW charge per phase")
+            if not await write_phase_setpoints(client, -power_kw / 3):
+                print("ERROR: failed to write the per-phase setpoints")
+                return 1
 
         print("  " + " " * 6 + "  ".join(h for _, h in SAMPLES))
         start = time.monotonic()
@@ -295,6 +344,8 @@ async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: f
             if setpoint_written:
                 ok = await client.set(set_active_power_n, 0.0)
                 print(f"\nSetpoint back to 0 kW: {'OK' if ok else 'FAILED'} (the PCS stays on)")
+                if single_phase:
+                    await write_phase_setpoints(client, 0.0)
                 await heartbeat.sleep(2)
                 await print_sample(client, 0)
                 print("\nBefore -> after")
@@ -310,6 +361,9 @@ async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: f
                 print(f"\nHeartbeats: {heartbeat.sent} sent, {heartbeat.failed} failed. They stop now: with "
                       f"no EMS writing 0x508E the PCS may raise an EMS communication alert after the "
                       f"0x1648 timeout.")
+            if single_phase:
+                print("\n0x5060 is still 1 (single-phase power control). Run with --set-5060 0 to set it "
+                      "back to total power control (what epp uses).")
         finally:
             await client.close()
 
@@ -322,12 +376,15 @@ def main() -> int:
     parser.add_argument("--power", type=float, default=5.0, help="Charge power in kW (default: 5)")
     parser.add_argument("--seconds", type=float, default=30.0, help="Charge duration in seconds (default: 30)")
     parser.add_argument("--no-heartbeat", action="store_true", help="Don't write the EMS heartbeat (0x508E)")
+    parser.add_argument("--set-5060", type=int, choices=[0, 1], default=None,
+                        help="Write 0x5060 (single-phase power control) before power-on: 1 = enable, "
+                             "0 = total power control (default setting). Not restored at the end.")
     args = parser.parse_args()
     if args.power <= 0:
         parser.error("--power must be > 0 (kW of charge)")
     try:
         return asyncio.run(charge(args.ip, args.port, args.unit_id, args.power, args.seconds,
-                                  use_heartbeat=not args.no_heartbeat))
+                                  use_heartbeat=not args.no_heartbeat, set_5060=args.set_5060))
     except KeyboardInterrupt:
         return 130
 
