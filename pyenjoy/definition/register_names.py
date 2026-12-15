@@ -253,6 +253,10 @@ remodbus_baud_rate_n = "RemodbusBaudRate"
 hmi_modbus_address_n = "HmiModbusAddress"
 hmi_modbus_baud_rate_n = "HmiModbusBaudRate"
 ems_comm_timeout_n = "EmsCommTimeout"
+# ─── STS (PCS+STS systems, protocol V1.6+) ───────────────────────────────────
+sts_enable_n = "StsEnable"
+sts_conduction_status_n = "StsConductionStatus"
+sts_grid_status_n = "StsGridStatus"
 
 # ─── Write-Only: Timing ──────────────────────────────────────────────────────
 time_year_n = "TimeYear"

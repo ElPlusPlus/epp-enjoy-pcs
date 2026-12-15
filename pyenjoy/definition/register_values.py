@@ -312,7 +312,17 @@ remodbus_address  = ModbusRegister(0x1010, 1, 3, ModbusType.U16, ModbusUnit.NONE
 remodbus_baud_rate = ModbusRegister(0x1007, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
 hmi_modbus_address = ModbusRegister(0x1011, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
 hmi_modbus_baud_rate = ModbusRegister(0x1004, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
+# Protocol V1.9: 1 s per unit on domestic modules, 0.01 s on export modules (12000 = 120.00 s).
 ems_comm_timeout  = ModbusRegister(0x1648, 1, 3, ModbusType.U16, ModbusUnit.SECOND, RW, gain=1)
+
+# ─── STS (PCS+STS systems, protocol V1.6+) ───────────────────────────────────
+# 1: enabled, 0: not enabled (PCS+STS systems only)
+sts_enable            = ModbusRegister(0x506C, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
+# 1: STS on (grid supplies the load), 0: STS off. Modules shipped after 2025-11-06.
+sts_conduction_status = ModbusRegister(0x0219, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
+# Bits 0-1: 1 bypass grid normal, 3 abnormal; bit 2: 1 synchronized; bit 3: 1 non-standard
+# mode; bit 4: 1 bypass SCR failure. Modules shipped after 2025-11-06.
+sts_grid_status       = ModbusRegister(0x021A, 1, 3, ModbusType.U16, ModbusUnit.NONE, RO, gain=1)
 
 # ─── Write-Only: Timing ──────────────────────────────────────────────────────
 time_year   = ModbusRegister(0x1020, 1, 3, ModbusType.U16, ModbusUnit.NONE, WO, gain=1)

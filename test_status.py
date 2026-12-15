@@ -1,7 +1,8 @@
 """Read the essential PCS status registers, including the power on/off command (0x0291).
 
 Read-only: nothing is written to the PCS. Shows whether the PCS is on, what it is doing,
-the mode settings (operation mode 0x501B, single-phase control 0x5060, off-grid 0x5066),
+the mode settings (operation mode 0x501B, single-phase control 0x5060, off-grid 0x5066,
+STS enable 0x506C) and STS status, the EMS/BMS communication timeout (0x1648),
 the power setpoint and actual power, and the limits that can stop it from charging or
 discharging: the PCS's power and DC current limits, and the BMS current limits and
 prohibit flags.
@@ -22,6 +23,10 @@ from pyenjoy.definition.register_names import (
     operation_mode_n,
     single_phase_power_control_n,
     offgrid_mode_n,
+    sts_enable_n,
+    sts_conduction_status_n,
+    sts_grid_status_n,
+    ems_comm_timeout_n,
     grid_offgrid_state_n,
     working_condition_n,
     set_active_power_n,
@@ -51,7 +56,23 @@ MODES = {
     single_phase_power_control_n: {0: "total power control (0x500E), expected",
                                    1: "single-phase control: 0x500E ignored, per-phase setpoints used"},
     offgrid_mode_n:               {0: "grid-connected, expected", 1: "off-grid enabled"},
+    sts_enable_n:                 {0: "not enabled, expected without an STS",
+                                   1: "enabled: only for PCS+STS systems"},
+    sts_conduction_status_n:      {0: "STS off", 1: "STS on"},
 }
+
+
+def decode_sts_grid_status(value: int) -> str:
+    """0x021A per protocol V1.9."""
+    if value == 0:
+        return "0 (no STS data)"
+    bypass = {1: "bypass grid normal", 3: "bypass grid abnormal"}.get(value & 0b11, f"bits 0-1 = {value & 0b11}")
+    parts = [bypass, "synchronized" if value & 0b100 else "not synchronized"]
+    if value & 0b1000:
+        parts.append("non-standard mode")
+    if value & 0b10000:
+        parts.append("bypass SCR failure")
+    return f"{value} ({', '.join(parts)})"
 
 # (register, label)
 REGISTERS = [
@@ -60,6 +81,10 @@ REGISTERS = [
     (operation_mode_n,              "Operation mode"),
     (single_phase_power_control_n,  "Single-phase power control"),
     (offgrid_mode_n,                "Off-grid mode"),
+    (sts_enable_n,                  "STS enable"),
+    (sts_conduction_status_n,       "STS conduction status"),
+    (sts_grid_status_n,             "STS grid status"),
+    (ems_comm_timeout_n,            "EMS/BMS comm. timeout"),
     (grid_offgrid_state_n,          "Grid/off-grid state"),
     (working_condition_n,           "Working condition"),
     (set_active_power_n,            "Active power setpoint"),
@@ -113,6 +138,10 @@ def describe(name: str, value) -> str:
         return str(value).strip("\x00 ")
     if name == power_on_off_n:
         return f"{value} ({POWER_ON_OFF.get(value, 'unknown')})"
+    if name == sts_grid_status_n:
+        return decode_sts_grid_status(value)
+    if name == ems_comm_timeout_n:
+        return f"{value} ({value} s on domestic modules, {value / 100:g} s on export modules)"
     if name in MODES:
         return f"{value} ({MODES[name].get(value, 'unknown')})"
     if name == grid_offgrid_state_n:

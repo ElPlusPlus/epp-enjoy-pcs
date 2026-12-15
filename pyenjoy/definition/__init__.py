@@ -257,6 +257,9 @@ modbus_map = {
     hmi_modbus_address_n:  hmi_modbus_address,
     hmi_modbus_baud_rate_n: hmi_modbus_baud_rate,
     ems_comm_timeout_n:    ems_comm_timeout,
+    sts_enable_n:            sts_enable,
+    sts_conduction_status_n: sts_conduction_status,
+    sts_grid_status_n:       sts_grid_status,
 
     # Timing (write-only)
     time_year_n:   time_year,
