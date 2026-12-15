@@ -211,6 +211,11 @@ class AsyncPcsClient:
         The device must be off."""
         return await self.set(fault_reset_command_n, 1)
 
+    async def heartbeat(self, value: int) -> bool:
+        """Write the EMS heartbeat (0x508E, 0-255). Write a changing value regularly, well within
+        the EMS communication timeout (0x1648)."""
+        return await self.set(ems_heartbeat_n, value % 256)
+
     async def set_charge_power_kw(self, kw: float) -> bool:
         """
         Set charging power in kW (negative value → charge).

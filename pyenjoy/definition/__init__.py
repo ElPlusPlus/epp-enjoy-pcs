@@ -248,6 +248,7 @@ modbus_map = {
     fault_reset_n:    fault_reset,
     fault_reset_command_n: fault_reset_command,
     cure_parameter_n: cure_parameter,
+    cure_parameter_command_n: cure_parameter_command,
     charge_reset_n:   charge_reset,
     safety_one_key_n: safety_one_key,
 
@@ -257,6 +258,7 @@ modbus_map = {
     hmi_modbus_address_n:  hmi_modbus_address,
     hmi_modbus_baud_rate_n: hmi_modbus_baud_rate,
     ems_comm_timeout_n:    ems_comm_timeout,
+    ems_heartbeat_n:       ems_heartbeat,
     sts_enable_n:            sts_enable,
     sts_conduction_status_n: sts_conduction_status,
     sts_grid_status_n:       sts_grid_status,

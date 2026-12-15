@@ -124,6 +124,7 @@ Address,Count,Register name,Item (protocol V1.22),Data type,Access,Unit,Gain,Not
 0x1400,1,FaultReset,Fault reset instruction,U16,RW,,1,Set Bit15 (0x8000) in off state
 0x5064,1,FaultResetCommand,Fault reset instruction (protocol V1.6+),U16,RW,,1,Write 1 in off state; preferred over 0x1400
 0x1405,1,CureParameter,Cure parameter instruction,U16,RW,,1,Write 0x0100 in off state; Bit8 auto-clears; one time only
+0x5065,1,CureParameterCommand,Cure parameter instruction (protocol V1.6+),U16,RW,,1,Write 1 in off state; one time only; preferred over 0x1405
 0x1600,1,AcOvervoltageProtection,AC line voltage overvoltage protection point,U16,RW,V,0.1,
 0x1601,1,AcUndervoltageProtection,AC line voltage undervoltage protection point,U16,RW,V,0.1,
 0x1603,1,AcOvercurrentProtection,AC overcurrent protection point,U16,RW,A,0.1,
@@ -142,6 +143,7 @@ Address,Count,Register name,Item (protocol V1.22),Data type,Access,Unit,Gain,Not
 0x1643,1,CcCvBatteryVoltage,Constant current constant voltage battery voltage point,U16,RW,V,0.1,
 0x1644,1,ConstantVoltageCharging,Battery constant voltage charging voltage,U16,RW,V,0.1,
 0x1648,1,EmsCommTimeout,EMS (BMS) communication failure time threshold,U16,RW,s,1,V1.9: 1 s per unit on domestic modules; 0.01 s on export modules (12000 = 120.00 s)
+0x508E,1,EmsHeartbeat,EMS heartbeat (protocol V1.9),U16,RW,,1,0-255; write a changing value regularly; no heartbeat within the 0x1648 timeout raises an alert
 0x506C,1,StsEnable,STS enable (protocol V1.6+),U16,RW,,1,1 = enabled; 0 = not enabled; PCS+STS systems only
 0x0219,1,StsConductionStatus,STS conduction status (protocol V1.7+),U16,RO,,1,1 = STS on; 0 = STS off; modules shipped after 2025-11-06
 0x021A,1,StsGridStatus,STS grid status (protocol V1.7+),U16,RO,,1,Bits 0-1: 1 normal / 3 abnormal; bit 2 synchronized; bit 3 non-standard mode; bit 4 bypass SCR failure

@@ -16,11 +16,16 @@ so the script waits up to 120 s. A setpoint written while it is still starting i
 While charging it prints the AC and DC power, battery current and BMS values every few
 seconds, and at the end how far the energy counters and the BMS energy left moved.
 
+EMS heartbeat: from connecting until the end, the script writes an incrementing value (0-255)
+to 0x508E every second (protocol V1.9: with no heartbeat within the 0x1648 timeout the PCS
+raises an alert). It sends heartbeats for HEARTBEAT_WARMUP_S before writing the setpoint.
+--no-heartbeat turns this off, to compare.
+
 The setpoint is always set back to 0 kW, also on an error or Ctrl+C. The PCS is never
 powered off: it is left on (standby at 0 kW), as epp does. A faulted PCS is not touched.
 
 Usage:
-    python test_charge.py <ip> [--port 502] [--unit-id 1] [--power 5] [--seconds 30]
+    python test_charge.py <ip> [--port 502] [--unit-id 1] [--power 5] [--seconds 30] [--no-heartbeat]
 """
 import argparse
 import asyncio
@@ -32,6 +37,8 @@ from pyenjoy.definition.models import GridState
 from pyenjoy.definition.register_names import (
     module_sn_n,
     power_on_off_n,
+    ems_heartbeat_n,
+    ems_comm_timeout_n,
     grid_offgrid_state_n,
     working_condition_n,
     set_active_power_n,
@@ -52,10 +59,13 @@ from pyenjoy.definition.register_names import (
 
 SAMPLE_INTERVAL_S = 5
 BOOT_TIMEOUT_S = 120
+HEARTBEAT_INTERVAL_S = 1
+HEARTBEAT_WARMUP_S = 5
 
 # Registers printed while charging: (register, column header).
 SAMPLES = [
     (power_on_off_n,             "0x0291"),
+    (ems_heartbeat_n,            "HB"),
     (set_active_power_n,         "Set kW"),
     (grid_offgrid_state_n,       "0x605C        "),
     (working_condition_n,        "0x6057          "),
@@ -78,6 +88,42 @@ COUNTERS = [
     (bms_discharged_energy_n, "Energy left to discharge (kWh)"),
     (bms_soc_n,               "SoC (%)"),
 ]
+
+
+class Heartbeat:
+    """Writes an incrementing value (0-255) to 0x508E, at most once per HEARTBEAT_INTERVAL_S.
+    Called from the script's loops, so it never runs concurrently with other Modbus requests."""
+
+    def __init__(self, client: AsyncPcsClient, enabled: bool):
+        self.client = client
+        self.enabled = enabled
+        self.value = 0
+        self.sent = 0
+        self.failed = 0
+        self.last = None
+
+    async def beat(self):
+        if not self.enabled:
+            return
+        now = time.monotonic()
+        if self.last is not None and now - self.last < HEARTBEAT_INTERVAL_S:
+            return
+        self.last = now
+        self.value = (self.value + 1) % 256
+        if await self.client.heartbeat(self.value):
+            self.sent += 1
+        else:
+            self.failed += 1
+
+    async def sleep(self, seconds: float):
+        """Sleep, beating every HEARTBEAT_INTERVAL_S."""
+        end = time.monotonic() + seconds
+        while True:
+            await self.beat()
+            left = end - time.monotonic()
+            if left <= 0:
+                return
+            await asyncio.sleep(min(HEARTBEAT_INTERVAL_S, left))
 
 
 async def read(client: AsyncPcsClient, name: str):
@@ -153,7 +199,7 @@ async def print_sample(client: AsyncPcsClient, elapsed: float):
     print(f"  {elapsed:>5.0f}s  " + "  ".join(f"{fmt(v):>{len(h)}}" for v, (_, h) in zip(values, SAMPLES)))
 
 
-async def power_on_and_wait(client: AsyncPcsClient, timeout_s: float) -> bool:
+async def power_on_and_wait(client: AsyncPcsClient, heartbeat: Heartbeat, timeout_s: float) -> bool:
     """Write 0x0291 = 1 and print the three power-on registers every second until the PCS is
     in standby or running."""
     print("Writing 0x0291 = 1 (power on)")
@@ -171,7 +217,7 @@ async def power_on_and_wait(client: AsyncPcsClient, timeout_s: float) -> bool:
         if is_fault(state, working_condition):
             print(f"ERROR: the PCS went into fault: {await client.get_faults()}")
             return False
-        await asyncio.sleep(1)
+        await heartbeat.sleep(1)
 
     print(f"\nERROR: the PCS did not reach standby within {timeout_s} s")
     if command == 1:
@@ -184,8 +230,10 @@ async def power_on_and_wait(client: AsyncPcsClient, timeout_s: float) -> bool:
     return False
 
 
-async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: float) -> int:
+async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: float,
+                 use_heartbeat: bool = True) -> int:
     client = AsyncPcsClient(host=host, port=port, unit_id=unit_id)
+    heartbeat = Heartbeat(client, use_heartbeat)
     setpoint_written = False
     before = {}
     try:
@@ -194,6 +242,9 @@ async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: f
             return 1
 
         print(f"PCS {fmt(await read(client, module_sn_n)).strip(chr(0) + ' ')} at {host}:{port}")
+        print(f"EMS heartbeat (0x508E): {'every ' + str(HEARTBEAT_INTERVAL_S) + ' s' if use_heartbeat else 'off'}, "
+              f"timeout (0x1648): {fmt(await read(client, ems_comm_timeout_n))}")
+        await heartbeat.beat()
 
         command, state, working_condition = await read_power_state(client)
         print(f"Before: {describe_power_state(command, state, working_condition)}")
@@ -213,8 +264,14 @@ async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: f
 
         if is_on(state, working_condition):
             print("PCS is already in standby or running: no power-on needed")
-        elif not await power_on_and_wait(client, BOOT_TIMEOUT_S):
+        elif not await power_on_and_wait(client, heartbeat, BOOT_TIMEOUT_S):
             return 1
+
+        if use_heartbeat:
+            print(f"Sending heartbeats for {HEARTBEAT_WARMUP_S} s before the setpoint")
+            await heartbeat.sleep(HEARTBEAT_WARMUP_S)
+            print(f"  0x508E read back: {fmt(await read(client, ems_heartbeat_n))} "
+                  f"({heartbeat.sent} sent, {heartbeat.failed} failed)")
 
         print(f"\nCharging at {power_kw} kW for {seconds:.0f} s (0x500E = {-power_kw})")
         setpoint_written = True
@@ -230,7 +287,7 @@ async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: f
             await print_sample(client, elapsed)
             if elapsed >= seconds:
                 break
-            await asyncio.sleep(min(SAMPLE_INTERVAL_S, max(0.0, seconds - elapsed)))
+            await heartbeat.sleep(min(SAMPLE_INTERVAL_S, max(0.0, seconds - elapsed)))
 
         return 0
     finally:
@@ -238,7 +295,7 @@ async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: f
             if setpoint_written:
                 ok = await client.set(set_active_power_n, 0.0)
                 print(f"\nSetpoint back to 0 kW: {'OK' if ok else 'FAILED'} (the PCS stays on)")
-                await asyncio.sleep(2)
+                await heartbeat.sleep(2)
                 await print_sample(client, 0)
                 print("\nBefore -> after")
                 for name, label in COUNTERS:
@@ -249,6 +306,10 @@ async def charge(host: str, port: int, unit_id: int, power_kw: float, seconds: f
                     print(f"  {label:<32} {fmt(b):>8} -> {fmt(after):>8}  ({delta})")
                 expected = power_kw * seconds / 3600
                 print(f"  Expected energy: about {expected:.3f} kWh")
+            if use_heartbeat:
+                print(f"\nHeartbeats: {heartbeat.sent} sent, {heartbeat.failed} failed. They stop now: with "
+                      f"no EMS writing 0x508E the PCS may raise an EMS communication alert after the "
+                      f"0x1648 timeout.")
         finally:
             await client.close()
 
@@ -260,11 +321,13 @@ def main() -> int:
     parser.add_argument("--unit-id", type=int, default=1, help="Modbus unit id (default: 1)")
     parser.add_argument("--power", type=float, default=5.0, help="Charge power in kW (default: 5)")
     parser.add_argument("--seconds", type=float, default=30.0, help="Charge duration in seconds (default: 30)")
+    parser.add_argument("--no-heartbeat", action="store_true", help="Don't write the EMS heartbeat (0x508E)")
     args = parser.parse_args()
     if args.power <= 0:
         parser.error("--power must be > 0 (kW of charge)")
     try:
-        return asyncio.run(charge(args.ip, args.port, args.unit_id, args.power, args.seconds))
+        return asyncio.run(charge(args.ip, args.port, args.unit_id, args.power, args.seconds,
+                                  use_heartbeat=not args.no_heartbeat))
     except KeyboardInterrupt:
         return 130
 

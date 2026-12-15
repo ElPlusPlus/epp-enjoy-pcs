@@ -303,6 +303,8 @@ fault_reset     = ModbusRegister(0x1400, 1, 3, ModbusType.U16, ModbusUnit.NONE, 
 fault_reset_command = ModbusRegister(0x5064, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
 # write 0x0100 to cure; auto-clears; one-time only
 cure_parameter  = ModbusRegister(0x1405, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
+# write 1 to save (cure) the parameters (protocol V1.6+, preferred over 0x1405 Bit8); off state, once
+cure_parameter_command = ModbusRegister(0x5065, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
 # write 1 to clear charge history (off state only)
 charge_reset    = ModbusRegister(0x508C, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
 safety_one_key  = ModbusRegister(0x508D, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
@@ -314,6 +316,9 @@ hmi_modbus_address = ModbusRegister(0x1011, 1, 3, ModbusType.U16, ModbusUnit.NON
 hmi_modbus_baud_rate = ModbusRegister(0x1004, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
 # Protocol V1.9: 1 s per unit on domestic modules, 0.01 s on export modules (12000 = 120.00 s).
 ems_comm_timeout  = ModbusRegister(0x1648, 1, 3, ModbusType.U16, ModbusUnit.SECOND, RW, gain=1)
+# EMS heartbeat, 0-255 (protocol V1.9): the EMS writes a changing value; if none arrives within
+# the 0x1648 timeout the PCS raises an alert (EMS communication failure, 0x1705 bit 15).
+ems_heartbeat     = ModbusRegister(0x508E, 1, 3, ModbusType.U16, ModbusUnit.NONE, RW, gain=1)
 
 # ─── STS (PCS+STS systems, protocol V1.6+) ───────────────────────────────────
 # 1: enabled, 0: not enabled (PCS+STS systems only)

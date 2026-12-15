@@ -2,7 +2,7 @@
 
 Read-only: nothing is written to the PCS. Shows whether the PCS is on, what it is doing,
 the mode settings (operation mode 0x501B, single-phase control 0x5060, off-grid 0x5066,
-STS enable 0x506C) and STS status, the EMS/BMS communication timeout (0x1648),
+STS enable 0x506C) and STS status, the EMS/BMS communication timeout (0x1648), the EMS heartbeat (0x508E),
 the power setpoint and actual power, and the limits that can stop it from charging or
 discharging: the PCS's power and DC current limits, and the BMS current limits and
 prohibit flags.
@@ -27,6 +27,7 @@ from pyenjoy.definition.register_names import (
     sts_conduction_status_n,
     sts_grid_status_n,
     ems_comm_timeout_n,
+    ems_heartbeat_n,
     grid_offgrid_state_n,
     working_condition_n,
     set_active_power_n,
@@ -85,6 +86,7 @@ REGISTERS = [
     (sts_conduction_status_n,       "STS conduction status"),
     (sts_grid_status_n,             "STS grid status"),
     (ems_comm_timeout_n,            "EMS/BMS comm. timeout"),
+    (ems_heartbeat_n,               "EMS heartbeat"),
     (grid_offgrid_state_n,          "Grid/off-grid state"),
     (working_condition_n,           "Working condition"),
     (set_active_power_n,            "Active power setpoint"),

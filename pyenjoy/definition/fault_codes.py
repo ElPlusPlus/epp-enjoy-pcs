@@ -66,6 +66,8 @@ ac_cap_fault_word_bits = {
     2: "Precharge phase B overcurrent fault",
     3: "Precharge phase C overcurrent fault",
     6: "Leakage overcurrent fault",
+    7: "Current DC component over-limit fault",   # protocol V1.5+
+    8: "Power mismatch fault",                    # protocol V1.5+
 }
 
 system_fault_word_bits = {
